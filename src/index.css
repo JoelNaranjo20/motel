@@ -1,0 +1,35 @@
+@media print {
+    #card-session-detail {
+        background-color: white;
+        height: 100%;
+        width: 100%;
+        position: fixed;
+        top: 0;
+        left: 0;
+        margin: 0;
+        padding: 15px;
+        font-size: 14px;
+        line-height: 18px;
+    }
+}
+
+.rdrMonth {
+    margin: auto;
+}
+
+.MuiAutocomplete-listbox {
+    max-height: 200px;
+    background-color: #fff;
+    opacity: 1;
+    color: black;
+}
+
+.MuiAutocomplete-listbox > li {
+    color: black;
+    background-color: #fff;
+    overflow-y: auto;
+}
+
+.MuiAutocomplete-listbox > li:hover {
+    background-color: #e0e0e0;
+}

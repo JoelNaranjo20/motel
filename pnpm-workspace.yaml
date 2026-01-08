@@ -1,0 +1,8 @@
+onlyBuiltDependencies:
+  - '@parcel/watcher'
+  - '@serialport/bindings-cpp'
+  - core-js
+  - core-js-pure
+  - electron
+  - lzma-native
+  - phantomjs-prebuilt

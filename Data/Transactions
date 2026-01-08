@@ -1,0 +1,2 @@
+{"$$indexCreated":{"fieldName":"room_id","unique":false,"sparse":false}}
+{"$$indexCreated":{"fieldName":"session_id","unique":false,"sparse":false}}

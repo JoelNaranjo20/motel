@@ -1,0 +1,6 @@
+{
+  "compilerOptions": {
+    "baseUrl": "."
+  },
+  "include": ["src", "public/electron.js", "public/preload.js", "public/models", "public/config"]
+}
