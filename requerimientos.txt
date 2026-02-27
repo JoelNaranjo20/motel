@@ -1,0 +1,161 @@
+========================================================
+  REQUERIMIENTOS DEL PROYECTO - Motel Administrator
+========================================================
+  Aplicación de Escritorio (Electron + React)
+  Versión: 1.0.7
+  Licencia: MIT
+========================================================
+
+--------------------------------------------------------
+  ENTORNO REQUERIDO
+--------------------------------------------------------
+
+  - Node.js    >= 10.x   (recomendado: >= 18 LTS)
+  - npm        >= 6.x    (recomendado: >= 9.x)
+  - Git        >= 2.x
+  - Sistema Operativo: Windows 10/11 (64-bit)
+  - Python     2.7 o 3.x   (requerido por node-gyp / serialport)
+  - Visual Studio Build Tools (Windows) o Xcode (macOS)
+    → Necesario para compilar módulos nativos (serialport, nedb)
+
+--------------------------------------------------------
+  DEPENDENCIAS PRINCIPALES (producción)
+--------------------------------------------------------
+
+  UI Framework
+  ------------
+  - react                   ^18.2.0
+  - react-dom               ^18.2.0
+  - react-router            ^6.8.1
+  - react-router-dom        ^6.3.0
+  - react-redux             ^8.0.2
+  - redux                   4.2.0
+
+  UI Components / Estilos
+  -----------------------
+  - @coreui/react           ^4.3.1
+  - @coreui/coreui          ^4.2.1
+  - @coreui/icons           ^2.1.0
+  - @coreui/icons-react     ^2.1.0
+  - @coreui/chartjs         ^3.0.0
+  - @coreui/react-chartjs   ^2.1.0
+  - @coreui/utils           ^1.3.1
+  - @mui/material           ^5.11.10
+  - @mui/joy                ^5.0.0-alpha.67
+  - @emotion/react          ^11.10.6
+  - @emotion/styled         ^11.10.6
+  - chart.js                ^3.9.1
+
+  Electron (Desktop)
+  ------------------
+  - electron                ^23.1.2       (devDependency)
+  - electron-builder        ^23.6.0       (devDependency)
+  - electron-rebuild        ^3.2.9        (devDependency)
+  - @electron/remote        ^2.0.9
+  - electron-is-dev         ^2.0.0
+  - electron-json-storage   ^4.6.0
+  - electron-pos-printer    ^1.3.6
+
+  Base de Datos Local
+  -------------------
+  - nedb                    ^1.8.0        (base de datos embebida)
+
+  Hardware / Puerto Serie
+  -----------------------
+  - serialport              ^10.5.0
+  - @serialport/parser-readline   ^10.5.0
+  - @serialport/parser-readline   ^10.5.0
+  - @serialport/parser-delimiter  ^10.5.0
+  - @serialport/parser-byte-length ^10.5.0
+
+  Seguridad
+  ---------
+  - bcryptjs                ^2.4.3
+
+  Utilidades
+  ----------
+  - moment                  ^2.29.4
+  - date-fns                ^2.29.3
+  - lodash                  ^4.17.21
+  - classnames              ^2.3.1
+  - async                   ^3.2.6
+  - node-fetch              ^2.6.9
+  - node-machine-id         ^1.1.12
+  - simplebar               ^6.3.3
+  - simplebar-react         ^2.4.1
+  - react-date-range        ^1.4.0
+  - react-images-uploading  ^3.1.7
+  - react-to-print          ^2.14.11
+  - html-pdf                ^3.0.1
+  - js-html2pdf             ^1.1.4
+  - concurrently            ^7.6.0
+  - wait-on                 ^7.0.1
+  - cross-env               ^10.1.0
+  - core-js                 ^3.24.1
+  - rimraf                  ^6.1.2
+
+  Build Tools
+  -----------
+  - node-gyp                ^9.3.1
+  - react-scripts           5.0.1         (devDependency)
+  - sass                    ^1.54.4       (devDependency)
+
+  Testing
+  -------
+  - @testing-library/react        ^13.3.0  (devDependency)
+  - @testing-library/jest-dom     ^5.16.5  (devDependency)
+  - @testing-library/user-event   ^14.4.3  (devDependency)
+  - web-vitals                    ^2.1.4   (devDependency)
+
+--------------------------------------------------------
+  INSTALACIÓN Y EJECUCIÓN
+--------------------------------------------------------
+
+  1. Clonar el repositorio:
+     git clone https://github.com/TU_USUARIO/motel-administrator.git
+     cd motel-administrator
+
+  2. Copiar variables de entorno:
+     Copiar .env.example → .env
+     (Editar si es necesario)
+
+  3. Instalar dependencias:
+     npm install
+
+  4. Ejecutar en modo desarrollo (React solamente):
+     npm start
+
+  5. Ejecutar en modo Electron (escritorio):
+     npm run electron-dev
+
+  6. Compilar instalador para Windows:
+     npm run publish
+
+--------------------------------------------------------
+  ESTRUCTURA DEL PROYECTO
+--------------------------------------------------------
+
+  /src          → Código fuente React (vistas, componentes)
+  /public       → Electron main process, modelos, configuración
+  /Data         → Base de datos local NeDB (generada en runtime, NO se sube)
+  /build        → Salida del build React (generada, NO se sube)
+  /dist         → Instaladores Electron (generados, NO se sube)
+  /docs         → Documentación interna
+  /scripts      → Scripts utilitarios
+
+--------------------------------------------------------
+  NOTAS IMPORTANTES
+--------------------------------------------------------
+
+  * La carpeta /Data contiene la base de datos local (NeDB).
+    Esta carpeta es generada automáticamente al ejecutar la app
+    y está excluida del control de versiones.
+
+  * El archivo .env contiene variables de entorno sensibles.
+    Nunca subir .env a GitHub. Usar .env.example como plantilla.
+
+  * Los módulos nativos (serialport) requieren recompilar
+    para Electron con: npm run postinstall
+    o manualmente: npx electron-rebuild
+
+========================================================
