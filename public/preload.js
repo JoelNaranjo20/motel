@@ -19,7 +19,7 @@ contextBridge.exposeInMainWorld('api', {
     getTransactionsOfTheWeek: () => ipcRenderer.invoke('transactions:getTransactionsOfTheWeek'),
     getTransactionsOfTheDay: () => ipcRenderer.invoke('transactions:getTransactionsOfTheDay'),
     deleteTransaction: (id) => ipcRenderer.invoke('transactions:deleteTransaction', id),
-    deleteTransactionsByDate: (date) => ipcRenderer.invoke('transactions:deleteTransactionsByDate', date)
+    deleteTransactionsByDate: (start, end) => ipcRenderer.invoke('transactions:deleteTransactionsByDate', start, end)
   },
   Products: {
     getProducts: () => ipcRenderer.invoke('products:getProducts'),
@@ -32,10 +32,11 @@ contextBridge.exposeInMainWorld('api', {
     closeSession: (data) => ipcRenderer.invoke('sessions:closeSession', data),
     getSessionStatus: () => ipcRenderer.invoke('sessions:getSessionStatus'),
     getSessionsOfTheMonth: () => ipcRenderer.invoke('sessions:getSessionsOfTheMonth'),
+    getSessionsOfYear: () => ipcRenderer.invoke('sessions:getSessionsOfYear'),
     getSessionByRange: (start, end) => ipcRenderer.invoke('sessions:getSessionByRange', start, end),
     getSessionByRange: (start, end) => ipcRenderer.invoke('sessions:getSessionByRange', start, end),
     getSessionById: (id) => ipcRenderer.invoke('sessions:getSessionById', id),
-    deleteSessionsByDate: (date) => ipcRenderer.invoke('sessions:deleteSessionsByDate', date)
+    deleteSessionsByDate: (start, end) => ipcRenderer.invoke('sessions:deleteSessionsByDate', start, end)
   },
   Business: {
     getBusinessConfiguration: () => ipcRenderer.invoke('business:getBusinessConfiguration'),
@@ -50,7 +51,8 @@ contextBridge.exposeInMainWorld('api', {
   },
   Turns: {
     createTurn: (data) => ipcRenderer.invoke('turns:createTurn', data),
-    getTurnBySessionId: (session_id) => ipcRenderer.invoke('turns:getTurnBySessionId', session_id)
+    getTurnBySessionId: (session_id) => ipcRenderer.invoke('turns:getTurnBySessionId', session_id),
+    deleteTurnsByDate: (start, end) => ipcRenderer.invoke('turns:deleteTurnsByDate', start, end)
   },
   Sales: {
     createSale: (data) => ipcRenderer.invoke('sales:createSale', data)
@@ -64,6 +66,22 @@ contextBridge.exposeInMainWorld('api', {
   writeonSer: (data) => ipcRenderer.send('serial:write', data),
   testSerialPort: () => ipcRenderer.invoke('serial:test'),
   SaveImage: (data) => ipcRenderer.send('save-image', data),
+
+  // Serial Port Enhanced API
+  serial: {
+    list: () => ipcRenderer.invoke('serial:list'),
+    setConfig: (config) => ipcRenderer.invoke('serial:setConfig', config),
+    onData: (callback) => {
+      const subscription = (event, data) => callback(data);
+      ipcRenderer.on('serial:data', subscription);
+      return () => ipcRenderer.removeListener('serial:data', subscription);
+    },
+    onStatus: (callback) => {
+      const subscription = (event, data) => callback(data);
+      ipcRenderer.on('serial:status', subscription);
+      return () => ipcRenderer.removeListener('serial:status', subscription);
+    }
+  },
   StorageJSON: {
     get: (key) => ipcRenderer.invoke('storage:get', key),
     set: (key, value) => ipcRenderer.invoke('storage:set', key, value)

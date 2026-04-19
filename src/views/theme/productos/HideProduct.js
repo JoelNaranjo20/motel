@@ -9,9 +9,9 @@ import {
 import React from 'react'
 import PropTypes from 'prop-types'
 
-export default function HideProduct({ show, product, setShowModal, hideProduct}) {
+export default function HideProduct({ show, product, setShowModal, hideProduct }) {
   const handleSubmit = () => {
-    window.api.Products.hideProduct(product._id)
+    window.api.Products.deleteProduct(product._id)
     hideProduct(product)
   }
 
@@ -35,6 +35,6 @@ export default function HideProduct({ show, product, setShowModal, hideProduct})
 HideProduct.propTypes = {
   show: PropTypes.bool,
   product: PropTypes.object,
-    setShowModal: PropTypes.func,
-    hideProduct: PropTypes.func
+  setShowModal: PropTypes.func,
+  hideProduct: PropTypes.func
 }

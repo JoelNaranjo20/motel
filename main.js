@@ -90,7 +90,7 @@ registerHandler('transactions:getTransactionByRoom', (e, id) => Transactions.get
 registerHandler('transactions:getTransactionsOfTheWeek', () => Transactions.getTransactionsOfTheWeek())
 registerHandler('transactions:getTransactionsOfTheDay', () => Transactions.getTransactionsOfTheDay())
 registerHandler('transactions:deleteTransaction', (e, id) => Transactions.deleteTransaction(id))
-registerHandler('transactions:deleteTransactionsByDate', (e, date) => Transactions.deleteTransactionsByDate(new Date(date)))
+registerHandler('transactions:deleteTransactionsByDate', (e, start, end) => Transactions.deleteTransactionsByDate(new Date(start), new Date(end)))
 
 registerHandler('products:getProducts', () => Products.getProducts())
 registerHandler('products:createProduct', (e, data) => Products.createProduct(data))
@@ -101,8 +101,9 @@ registerHandler('sessions:openSession', (e, data) => Sessions.openSession(data))
 registerHandler('sessions:closeSession', (e, data) => Sessions.closeSession(data))
 registerHandler('sessions:getSessionStatus', () => Sessions.getSessionStatus())
 registerHandler('sessions:getSessionsOfTheMonth', () => Sessions.getSessionsOfTheMonth())
+registerHandler('sessions:getSessionsOfYear', () => Sessions.getSessionsOfYear())
 registerHandler('sessions:getSessionByRange', (e, start, end) => Sessions.getSessionByRange(new Date(start), new Date(end)))
-registerHandler('sessions:deleteSessionsByDate', (e, date) => Sessions.deleteSessionsByDate(new Date(date)))
+registerHandler('sessions:deleteSessionsByDate', (e, start, end) => Sessions.deleteSessionsByDate(new Date(start), new Date(end)))
 
 registerHandler('license:validate', (e, key) => {
     if (key && key.trim() === 'linyordemo1') {
@@ -118,6 +119,7 @@ registerHandler('machine:id', () => machineId())
 registerHandler('storage:saveLicense', (e, data) => new Promise(r => storage.set('license', data, () => r({ success: true }))))
 registerHandler('generate-receipt', (e, data) => generateReceipt(data))
 registerHandler('turns:createTurn', (e, data) => Turns.createTurn(data))
+registerHandler('turns:deleteTurnsByDate', (e, start, end) => Turns.deleteTurnsByDate(new Date(start), new Date(end)))
 registerHandler('turns:getTurnBySessionId', (e, session_id) => Turns.getTurnBySessionId(session_id))
 registerHandler('sales:createSale', (e, data) => Sales.createSale(data))
 registerHandler('get-printers', () => mainWindow.webContents.getPrintersAsync())

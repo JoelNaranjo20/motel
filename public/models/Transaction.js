@@ -23,8 +23,8 @@ exports.getTransactionByRoom = async (room_id) => {
 }
 
 exports.getTransactionsBySession = async (session_id) => {
-  let result= await new Promise((resolve, reject) => {
-    transactions.find({ session_id: session_id }).sort({opened_at: 1}).exec(function(err, record){
+  let result = await new Promise((resolve, reject) => {
+    transactions.find({ session_id: session_id }).sort({ opened_at: 1 }).exec(function (err, record) {
       if (err) reject(err)
       resolve(record)
     });
@@ -32,9 +32,9 @@ exports.getTransactionsBySession = async (session_id) => {
   return result
 }
 
-exports.deleteTransactionsByDate = async (date) => {
+exports.deleteTransactionsByDate = async (startDate, endDate) => {
   let result = await new Promise((resolve, reject) => {
-    transactions.remove({ opened_at : { $lte: date }, status: "closed"}, (err, record) => {
+    transactions.remove({ opened_at: { $gte: startDate, $lte: endDate } }, { multi: true }, (err, record) => {
       if (err) reject(err)
       resolve(record)
     })
@@ -44,7 +44,7 @@ exports.deleteTransactionsByDate = async (date) => {
 
 exports.getTransactionsOfTheDay = async () => {
   let result = await new Promise((resolve, reject) => {
-    transactions.find({opened_at : { $gte: moment().startOf("day").toDate() }}).sort({opened_at: 1}).exec(function(err, record){
+    transactions.find({ opened_at: { $gte: moment().startOf("day").toDate() } }).sort({ opened_at: 1 }).exec(function (err, record) {
       if (err) reject(err)
       resolve(record)
     });
@@ -62,9 +62,9 @@ exports.deleteTransaction = async (id) => {
   return result
 }
 
-exports.getTransactionsOfTheWeek = async () => { 
+exports.getTransactionsOfTheWeek = async () => {
   let result = await new Promise((resolve, reject) => {
-    transactions.find({opened_at : { $gte: moment().startOf("month").toDate() }},function(err, record){
+    transactions.find({ opened_at: { $gte: moment().startOf("month").toDate() } }, function (err, record) {
       if (err) reject(err)
       resolve(record)
     });
@@ -98,7 +98,7 @@ exports.openTransaction = async (room, session_id) => {
 exports.closeTransaction = async (id, data) => {
   let result = await new Promise((resolve, reject) => {
     transactions.update(
-      { _id: id},
+      { _id: id },
       { $set: data },
       (err, record) => {
         if (err) reject(err)

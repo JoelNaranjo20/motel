@@ -31,6 +31,66 @@ const roomStatus = {
   poweroff: 'Apagada',
 }
 
+const SerialPortConfig = () => {
+  const [ports, setPorts] = React.useState([])
+  const [selectedPort, setSelectedPort] = React.useState('')
+  const [loading, setLoading] = React.useState(false)
+
+  React.useEffect(() => {
+    // Determine if window.api.serial exists before calling to avoid crashes in non-electron envs or older versions
+    if (window.api && window.api.serial) {
+      window.api.serial.list().then(list => setPorts(list)).catch(err => console.error(err))
+      // Try to get current config? We might need to expose a getter or just rely on user setting it.
+      // For now, we just list ports.
+    }
+  }, [])
+
+  const handleSave = () => {
+    if (!selectedPort) return;
+    setLoading(true);
+    window.api.serial.setConfig({ path: selectedPort })
+      .then(() => {
+        alert('Puerto Serial Configurado Correctamente');
+        setLoading(false);
+      })
+      .catch(err => {
+        alert('Error al guardar configuración: ' + err.message);
+        setLoading(false);
+      })
+  }
+
+  return (
+    <CCard className="mb-4">
+      <CCardHeader>Configuración de Puerto Serial (Control de Habitaciones)</CCardHeader>
+      <CCardBody>
+        <CRow>
+          <CCol xs="12" md="8" className="text-center mx-auto">
+            <div className="mb-3">
+              <CFormSelect
+                label="Seleccionar Puerto COM"
+                value={selectedPort}
+                onChange={(e) => setSelectedPort(e.target.value)}
+              >
+                <option value="">-- Seleccione Puerto --</option>
+                {ports.map((p, i) => (
+                  <option key={i} value={p.path}>
+                    {p.path} {p.manufacturer ? `(${p.manufacturer})` : ''}
+                  </option>
+                ))}
+              </CFormSelect>
+            </div>
+            <div className="mb-3">
+              <CButton color="primary" onClick={handleSave} disabled={loading}>
+                {loading ? 'Guardando...' : 'Guardar Configuración Serial'}
+              </CButton>
+            </div>
+          </CCol>
+        </CRow>
+      </CCardBody>
+    </CCard>
+  )
+}
+
 export default function Configuracion() {
   const [configs, setConfigs] = React.useState([])
   const [rooms, setRooms] = React.useState([])
@@ -47,6 +107,9 @@ export default function Configuracion() {
   const [printerList, setPrinterList] = React.useState([])
   const [showPrinterConfig, setShowPrinterConfig] = React.useState(false)
   const [selectedPrinter, setSelectedPrinter] = React.useState('')
+  const [showChangePin, setShowChangePin] = React.useState(false)
+  const [pinData, setPinData] = React.useState({ current: '', new: '', confirm: '' })
+  const [pinError, setPinError] = React.useState('')
   const dispatch = useDispatch()
 
   React.useEffect(() => {
@@ -170,6 +233,33 @@ export default function Configuracion() {
     })
   }
 
+  const handleChangePin = (e) => {
+    e.preventDefault()
+    const currentAdminPin = business.admin_pin || '1234'
+
+    if (pinData.current !== currentAdminPin) {
+      setPinError('El PIN actual es incorrecto')
+      return
+    }
+    if (pinData.new !== pinData.confirm) {
+      setPinError('El nuevo PIN y la confirmación no coinciden')
+      return
+    }
+    if (pinData.new.length < 4) {
+      setPinError('El PIN debe tener al menos 4 caracteres')
+      return
+    }
+
+    const newBusinessData = { ...business, admin_pin: pinData.new }
+    window.api.Business.setBusinessConfiguration(newBusinessData).then((data) => {
+      setBusiness(data)
+      setShowChangePin(false)
+      setPinData({ current: '', new: '', confirm: '' })
+      setPinError('')
+      alert('PIN cambiado con éxito')
+    })
+  }
+
   return (
     <CRow>
       <CCol xs>
@@ -184,6 +274,13 @@ export default function Configuracion() {
                     value={business.company_name || ''}
                     onChange={(e) => setBusiness({ ...business, company_name: e.target.value })}
                   />
+                </CCol>
+
+                <CCol xs="12" md="6" className="mb-3 d-flex align-items-center">
+                  <span className="me-2">Cambiar PIN Maestro:</span>
+                  <CButton size="sm" color="info" className="text-white" onClick={() => setShowChangePin(true)}>
+                    Cambiar
+                  </CButton>
                 </CCol>
 
                 <CCol xs="12" md="6" className="mb-3">
@@ -697,6 +794,50 @@ export default function Configuracion() {
                 Guardar
               </CButton>
             </CRow>
+          </CModalBody>
+        </CModal>
+
+        {/* Serial Port Configuration Card */}
+        <SerialPortConfig />
+
+        <CModal visible={showChangePin} size="sm" onClose={() => { setShowChangePin(false); setPinError(''); setPinData({ current: '', new: '', confirm: '' }) }}>
+          <CModalHeader>
+            <CModalTitle>Cambiar PIN de Administrador</CModalTitle>
+          </CModalHeader>
+          <CModalBody>
+            <CForm onSubmit={handleChangePin}>
+              <div className="mb-3">
+                <CFormInput
+                  type="password"
+                  label="PIN Actual"
+                  required
+                  value={pinData.current}
+                  onChange={(e) => setPinData({ ...pinData, current: e.target.value })}
+                />
+              </div>
+              <div className="mb-3">
+                <CFormInput
+                  type="password"
+                  label="Nuevo PIN"
+                  required
+                  value={pinData.new}
+                  onChange={(e) => setPinData({ ...pinData, new: e.target.value })}
+                />
+              </div>
+              <div className="mb-3">
+                <CFormInput
+                  type="password"
+                  label="Confirmar Nuevo PIN"
+                  required
+                  value={pinData.confirm}
+                  onChange={(e) => setPinData({ ...pinData, confirm: e.target.value })}
+                />
+              </div>
+              {pinError && <div className="text-danger mb-3 small">{pinError}</div>}
+              <CButton color="primary" type="submit" className="w-100">
+                Cambiar PIN
+              </CButton>
+            </CForm>
           </CModalBody>
         </CModal>
       </CCol>

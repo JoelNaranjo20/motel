@@ -156,12 +156,33 @@ exports.generateReceipt = (transaction) => {
     }
 
     // 6. TOTAL Section
+    // Calculate total based on positive products/prices only
+    const calculateSafeTotal = () => {
+        let total = 0;
+        // Add time cost first (assuming it is always positive/valid)
+        total += parseFloat(transaction.total_time_cost || 0);
+
+        // Add products
+        if (products && products.length > 0) {
+            products.forEach(p => {
+                const price = parseFloat(p.price || 0);
+                const qty = parseFloat(p.quantity || 0);
+                if (price > 0 && qty > 0) {
+                    total += price * qty;
+                }
+            });
+        }
+        return total;
+    };
+
+    const safeTotal = calculateSafeTotal();
+
     elements.push({
         type: 'table',
         style: { width: "100%", marginTop: "10px", marginBottom: "20px" },
         tableBody: [[
             { type: 'text', value: 'TOTAL', style: { textAlign: 'left', paddingRight: "5px", fontWeight: 'bold', fontSize: "1.4em", fontFamily: "Arial, sans-serif", width: "55%" } },
-            { type: 'text', value: formater.format(transaction.total_price), style: { textAlign: 'left', paddingLeft: "5px", fontWeight: 'bold', fontSize: "1.4em", fontFamily: "Arial, sans-serif", width: "45%" } }
+            { type: 'text', value: formater.format(safeTotal), style: { textAlign: 'left', paddingLeft: "5px", fontWeight: 'bold', fontSize: "1.4em", fontFamily: "Arial, sans-serif", width: "45%" } }
         ]]
     })
 

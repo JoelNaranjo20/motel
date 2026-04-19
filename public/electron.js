@@ -90,7 +90,7 @@ registerHandler('transactions:getTransactionByRoom', (e, id) => Transactions.get
 registerHandler('transactions:getTransactionsOfTheWeek', () => Transactions.getTransactionsOfTheWeek())
 registerHandler('transactions:getTransactionsOfTheDay', () => Transactions.getTransactionsOfTheDay())
 registerHandler('transactions:deleteTransaction', (e, id) => Transactions.deleteTransaction(id))
-registerHandler('transactions:deleteTransactionsByDate', (e, date) => Transactions.deleteTransactionsByDate(new Date(date)))
+registerHandler('transactions:deleteTransactionsByDate', (e, start, end) => Transactions.deleteTransactionsByDate(new Date(start), new Date(end)))
 
 registerHandler('products:getProducts', () => Products.getProducts())
 registerHandler('products:createProduct', (e, data) => Products.createProduct(data))
@@ -101,8 +101,9 @@ registerHandler('sessions:openSession', (e, data) => Sessions.openSession(data))
 registerHandler('sessions:closeSession', (e, data) => Sessions.closeSession(data))
 registerHandler('sessions:getSessionStatus', () => Sessions.getSessionStatus())
 registerHandler('sessions:getSessionsOfTheMonth', () => Sessions.getSessionsOfTheMonth())
+registerHandler('sessions:getSessionsOfYear', () => Sessions.getSessionsOfYear())
 registerHandler('sessions:getSessionByRange', (e, start, end) => Sessions.getSessionByRange(new Date(start), new Date(end)))
-registerHandler('sessions:deleteSessionsByDate', (e, date) => Sessions.deleteSessionsByDate(new Date(date)))
+registerHandler('sessions:deleteSessionsByDate', (e, start, end) => Sessions.deleteSessionsByDate(new Date(start), new Date(end)))
 
 registerHandler('license:validate', (e, key) => {
   if (key && key.trim() === 'linyordemo1') {
@@ -118,6 +119,7 @@ registerHandler('machine:id', () => machineId())
 registerHandler('storage:saveLicense', (e, data) => new Promise(r => storage.set('license', data, () => r({ success: true }))))
 registerHandler('generate-receipt', (e, data) => generateReceipt(data))
 registerHandler('turns:createTurn', (e, data) => Turns.createTurn(data))
+registerHandler('turns:deleteTurnsByDate', (e, start, end) => Turns.deleteTurnsByDate(new Date(start), new Date(end)))
 registerHandler('turns:getTurnBySessionId', (e, session_id) => Turns.getTurnBySessionId(session_id))
 registerHandler('sales:createSale', (e, data) => Sales.createSale(data))
 registerHandler('get-printers', () => mainWindow.webContents.getPrintersAsync())
@@ -247,27 +249,112 @@ function createWindow() {
 }
 
 // --- SerialPort Logic ---
+const { ReadlineParser } = require('@serialport/parser-readline')
 let serialport;
-try {
-  serialport = new SerialPort({ path: 'COM100', baudRate: 9600, autoOpen: true })
-  serialport.on('data', async (data) => {
-    const str = data.toString()
-    if (str.startsWith('A')) {
-      const sessions = await Sessions.getSessionStatus()
-      if (sessions.length === 0) return
-      const serial = str.slice(1).trim()
-      const roomResult = await Rooms.getRoomBySerial(serial)
-      if (roomResult.length > 0 && roomResult[0].status !== 'ocupied') {
-        await Transactions.openTransaction(roomResult[0], sessions[0]._id)
-        await Rooms.setRoomStatus(roomResult[0]._id, 'ocupied')
-        if (mainWindow) mainWindow.reload()
-      }
+
+const initSerialPort = () => {
+  storage.get('serial-config', (err, config) => {
+    if (err || !config || !config.path) {
+      console.log('SerialPort: No config found or error loading config.');
+      return;
     }
-  })
-  serialport.on('error', (err) => console.warn('SerialPort Error:', err.message))
-} catch (e) {
-  console.error('SerialPort Init Error:', e)
+
+    // Close existing if open
+    if (serialport && serialport.isOpen) {
+      serialport.destroy();
+    }
+
+    console.log(`SerialPort: Attempting to connect to ${config.path}...`);
+    try {
+      serialport = new SerialPort({ path: config.path, baudRate: 9600, autoOpen: true })
+
+      const parser = serialport.pipe(new ReadlineParser({ delimiter: '\r\n' }))
+
+      parser.on('data', (data) => {
+        const line = data.toString().trim()
+        console.log(`SerialPort [IN]: ${line}`);
+
+        // Broadcast to specific window if exists
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send('serial:data', line)
+        }
+
+        // Existing Logic for "A" command (Open Transaction)
+        // OR if line is just a number (e.g. "01", "101")
+        if (line.startsWith('A') || /^\d+$/.test(line)) {
+          let serial = line;
+          if (line.startsWith('A')) {
+            serial = line.slice(1).trim()
+          } else {
+            serial = line.trim();
+          }
+
+          // Use invoke-like logic here, need to async wrap
+          (async () => {
+            const sessions = await Sessions.getSessionStatus()
+            if (sessions.length === 0) return
+
+            const roomResult = await Rooms.getRoomBySerial(serial)
+            // If we find a room and it is NOT already occupied/cleaning, we open it
+            // This logic assumes ANY signal from a non-occupied room means "Entry"
+            if (roomResult.length > 0 && roomResult[0].status !== 'ocupied') {
+              await Transactions.openTransaction(roomResult[0], sessions[0]._id)
+              await Rooms.setRoomStatus(roomResult[0]._id, 'ocupied')
+              if (mainWindow && !mainWindow.isDestroyed()) mainWindow.reload()
+            }
+          })().catch(err => console.error('SerialPort Logic Error:', err));
+        }
+      })
+
+      serialport.on('open', () => {
+        console.log('SerialPort: Opened successfully.');
+        if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('serial:status', { connected: true, path: config.path });
+      })
+
+      serialport.on('close', () => {
+        console.log('SerialPort: Closed.');
+        if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('serial:status', { connected: false });
+      })
+
+      serialport.on('error', (err) => {
+        console.warn('SerialPort Error:', err.message)
+        if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('serial:error', err.message);
+      })
+
+    } catch (e) {
+      console.error('SerialPort Init Error:', e)
+    }
+  });
 }
+
+// Initialize on startup
+initSerialPort();
+
+// Register Serial IPC Handlers
+registerHandler('serial:list', async () => {
+  return await SerialPort.list();
+})
+
+registerHandler('serial:setConfig', (e, config) => {
+  return new Promise((resolve, reject) => {
+    storage.set('serial-config', config, (err) => {
+      if (err) return reject(err);
+      // Re-init port with new config
+      initSerialPort();
+      resolve({ success: true });
+    });
+  });
+})
+
+// Corrected write handler (was `serial:write`, now `serial:write`)
+ipcMain.on('serial:write', (e, data) => {
+  if (serialport && serialport.isOpen) {
+    console.log(`SerialPort [OUT]: ${data}`);
+    serialport.write(data)
+  } else {
+    console.warn('SerialPort: Attempted to write but port is closed.');
+  }
+})
 
 // --- IPC Handlers are now registered at the top for safety ---
 

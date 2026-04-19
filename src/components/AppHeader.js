@@ -175,10 +175,10 @@ const AppHeader = () => {
                 <CCol xs={12} md={6} className="mb-3">
                   <CFormInput type="email" label="Correo Electrónico" name="company_email" required defaultValue={business?.company_email} />
                 </CCol>
-                <CCol xs={12} md={6} className="mb-3">
+                <CCol xs="12" md="6" className="mb-3">
                   <CFormInput type="text" label="Ubicación" name="company_location" required defaultValue={business?.company_location} />
                 </CCol>
-                <CCol xs={12} md={12} className="mb-3">
+                <CCol xs="12" md="12" className="mb-3">
                   <CFormInput type="text" label="Dirección" name="company_address" required defaultValue={business?.company_address} />
                 </CCol>
                 <CCol xs={12} md={12} className="text-center">
@@ -212,7 +212,8 @@ const AppHeader = () => {
           <CModalBody>
             <CForm onSubmit={(e) => {
               e.preventDefault()
-              if (pin === '1234') {
+              const validPin = business?.admin_pin || '1234'
+              if (pin === validPin) {
                 dispatch({ type: 'set', isAdmin: true })
                 setShowPinModal(false)
                 setPin('')

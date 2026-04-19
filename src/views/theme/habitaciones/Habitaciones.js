@@ -298,6 +298,19 @@ const Habitaciones = () => {
     })
   }, [])
 
+  // Listen for Serial Data
+  useEffect(() => {
+    if (window.api.serial && window.api.serial.onData) {
+      const cleanup = window.api.serial.onData((data) => {
+        console.log('[UI] Serial Data Received:', data);
+        // Example: If data contains "CONFIRM", show a notification or update state
+        // For now we rely on the backend reload for critical state changes (Open Transaction),
+        // but this listener allows for finer-grained UI updates in the future.
+      });
+      return () => cleanup();
+    }
+  }, [])
+
   return (
     <>
       <CCard className="mb-4">

@@ -24,7 +24,17 @@ exports.createTurn = async (data) => {
 
 exports.getTurnBySessionId = async (session_id) => {
   let result = await new Promise((resolve, reject) => {
-    turns.find({session_id: session_id}).sort({closed_at: 1}).exec((err, record) => {
+    turns.find({ session_id: session_id }).sort({ closed_at: 1 }).exec((err, record) => {
+      if (err) reject(err)
+      resolve(record)
+    })
+  })
+  return result
+}
+
+exports.deleteTurnsByDate = async (startDate, endDate) => {
+  let result = await new Promise((resolve, reject) => {
+    turns.remove({ closed_at: { $gte: startDate, $lte: endDate } }, { multi: true }, (err, record) => {
       if (err) reject(err)
       resolve(record)
     })
