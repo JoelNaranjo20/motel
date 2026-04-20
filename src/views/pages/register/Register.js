@@ -62,7 +62,7 @@ const Register = () => {
       const { meta } = result
       let fingerprint = await window.api.License.getMachineId()
 
-      if (meta.code === 'VALID' || meta.code === 'NO_MACHINES') {
+      if (meta.code === 'VALID' || meta.code === 'NO_MACHINES' || meta.code === 'NO_MACHINE') {
         const ActivateMachine = await window.api.License.activate({
           result,
           fingerprint,

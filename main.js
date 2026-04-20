@@ -157,7 +157,7 @@ const calculateTimeDiference = (date1, date2, config) => {
 async function validateLicenseKey(key) {
     try {
         const validation = await fetch(
-            `https://api.keygen.sh/v1/accounts/77892ed5-33c1-4780-bcd5-29e9e9638b86/licenses/actions/validate-key`,
+            `https://api.keygen.sh/v1/accounts/7ef2cb73-87f1-4310-a096-c5febd49be3a/licenses/actions/validate-key`,
             {
                 method: 'POST',
                 headers: { 'content-type': 'application/json', accept: 'application/json' },
@@ -177,7 +177,7 @@ async function validateLicenseKey(key) {
 
 async function activateMachineForLicense(license, fingerprint, name, platform, version) {
     try {
-        const req = await fetch(`https://api.keygen.sh/v1/accounts/77892ed5-33c1-4780-bcd5-29e9e9638b86/machines/`, {
+        const req = await fetch(`https://api.keygen.sh/v1/accounts/7ef2cb73-87f1-4310-a096-c5febd49be3a/machines/`, {
             method: 'POST',
             headers: {
                 'Authorization': `License ${license?.attributes?.key ?? ''}`,
